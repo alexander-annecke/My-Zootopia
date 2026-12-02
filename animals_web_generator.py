@@ -1,16 +1,19 @@
 import os
+
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 
 API_KEY = os.getenv("API_NINJAS_KEY")
 
-def load_data():
-    """Ruft die Tierinformationen für Fox von der API ab."""
-    if not API_KEY:
-        raise ValueError("Der API-Key fehlt. Setze die Umgebungsvariable API_NINJAS_KEY.")
 
-    from requests.adapters import HTTPAdapter
-    from urllib3.util.retry import Retry
+def load_data(search_animal):
+    """Ruft die Tierinformationen für das gesuchte Tier von der API ab."""
+    if not API_KEY:
+        raise ValueError(
+            "Der API-Key fehlt. Prüfe API_NINJAS_KEY in der PyCharm-Run-Konfiguration."
+        )
 
     session = requests.Session()
     retries = Retry(
@@ -24,11 +27,9 @@ def load_data():
     response = session.get(
         "https://api.api-ninjas.com/v1/animals",
         headers={"X-Api-Key": API_KEY},
-        params={"name": "Fox"},
+        params={"name": search_animal},
         timeout=15,
     )
-    response.raise_for_status()
-    return response.json()
     response.raise_for_status()
     return response.json()
 
@@ -55,7 +56,23 @@ def serialize_animal(animal_obj):
 
 
 def main():
-    animals_data = load_data()
+    search_animal = input("Which animal are you looking for? ").strip()
+
+    animals_data = load_data(search_animal)
+
+    if not animals_data:
+        print(f"No animals found for '{search_animal}'.")
+        return
+
+    for animal in animals_data:
+        characteristics = animal.get("characteristics", {})
+        locations = animal.get("locations", [])
+
+        print(animal.get("name", "Unknown"))
+        print("Lebensraum:", characteristics.get("habitat", "Unbekannt"))
+        print("Nahrung:", characteristics.get("diet", "Unbekannt"))
+        print("Fundorte:", ", ".join(locations) if locations else "Unbekannt")
+        print()
 
     output = ""
     for animal_obj in animals_data:
@@ -69,16 +86,8 @@ def main():
     with open("animals.html", "w", encoding="utf-8") as handle:
         handle.write(html)
 
+    print("Die Webseite wurde in animals.html gespeichert.")
+
 
 if __name__ == "__main__":
     main()
-
-
-animals_data = load_data()
-
-for animal in animals_data:
-    print(animal["name"])
-    print("Lebensraum:", animal["characteristics"].get("habitat", "Unbekannt"))
-    print("Nahrung:", animal["characteristics"].get("diet", "Unbekannt"))
-    print("Fundorte:", ", ".join(animal.get("locations", [])))
-    print()
