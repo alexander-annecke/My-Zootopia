@@ -1,10 +1,36 @@
-import json
+import os
+import requests
 
 
-def load_data(file_path):
-    """Lädt eine JSON-Datei und gibt ihren Inhalt zurück."""
-    with open(file_path, "r", encoding="utf-8") as handle:
-        return json.load(handle)
+API_KEY = os.getenv("API_NINJAS_KEY")
+
+def load_data():
+    """Ruft die Tierinformationen für Fox von der API ab."""
+    if not API_KEY:
+        raise ValueError("Der API-Key fehlt. Setze die Umgebungsvariable API_NINJAS_KEY.")
+
+    from requests.adapters import HTTPAdapter
+    from urllib3.util.retry import Retry
+
+    session = requests.Session()
+    retries = Retry(
+        total=3,
+        connect=3,
+        backoff_factor=1,
+        allowed_methods=["GET"],
+    )
+    session.mount("https://", HTTPAdapter(max_retries=retries))
+
+    response = session.get(
+        "https://api.api-ninjas.com/v1/animals",
+        headers={"X-Api-Key": API_KEY},
+        params={"name": "Fox"},
+        timeout=15,
+    )
+    response.raise_for_status()
+    return response.json()
+    response.raise_for_status()
+    return response.json()
 
 
 def serialize_animal(animal_obj):
@@ -29,7 +55,7 @@ def serialize_animal(animal_obj):
 
 
 def main():
-    animals_data = load_data("animals_data.json")
+    animals_data = load_data()
 
     output = ""
     for animal_obj in animals_data:
@@ -46,3 +72,13 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+animals_data = load_data()
+
+for animal in animals_data:
+    print(animal["name"])
+    print("Lebensraum:", animal["characteristics"].get("habitat", "Unbekannt"))
+    print("Nahrung:", animal["characteristics"].get("diet", "Unbekannt"))
+    print("Fundorte:", ", ".join(animal.get("locations", [])))
+    print()
