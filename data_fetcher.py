@@ -1,18 +1,20 @@
 import os
 
 import requests
+from dotenv import load_dotenv
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 
-API_KEY = os.getenv("API_NINJAS_KEY")
+load_dotenv()
+API_KEY = os.getenv("API_KEY")
 
 
 def fetch_data(animal_name):
     """Fetch animal data for a name from the API Ninjas API."""
     if not API_KEY:
         raise ValueError(
-            "Der API-Key fehlt. Prüfe API_NINJAS_KEY in der PyCharm-Run-Konfiguration."
+            "Der API-Key fehlt. Prüfe API_KEY in der .env-Datei."
         )
 
     session = requests.Session()
