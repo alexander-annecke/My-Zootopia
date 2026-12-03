@@ -1,4 +1,4 @@
-import html
+import html as html_lib
 import os
 
 import requests
@@ -64,7 +64,7 @@ def main():
     if not animals_data:
         print(f"Für '{search_animal}' wurden keine Tiere gefunden.")
         output = (
-            f"<h2>Das Tier „{html.escape(search_animal)}“ existiert nicht.</h2>"
+            f"<h2>Das Tier „{html_lib.escape(search_animal)}“ existiert nicht.</h2>"
         )
     else:
         for animal in animals_data:
