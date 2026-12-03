@@ -1,3 +1,4 @@
+import html
 import os
 
 import requests
@@ -61,22 +62,24 @@ def main():
     animals_data = load_data(search_animal)
 
     if not animals_data:
-        print(f"No animals found for '{search_animal}'.")
-        return
+        print(f"Für '{search_animal}' wurden keine Tiere gefunden.")
+        output = (
+            f"<h2>Das Tier „{html.escape(search_animal)}“ existiert nicht.</h2>"
+        )
+    else:
+        for animal in animals_data:
+            characteristics = animal.get("characteristics", {})
+            locations = animal.get("locations", [])
 
-    for animal in animals_data:
-        characteristics = animal.get("characteristics", {})
-        locations = animal.get("locations", [])
+            print(animal.get("name", "Unknown"))
+            print("Lebensraum:", characteristics.get("habitat", "Unbekannt"))
+            print("Nahrung:", characteristics.get("diet", "Unbekannt"))
+            print("Fundorte:", ", ".join(locations) if locations else "Unbekannt")
+            print()
 
-        print(animal.get("name", "Unknown"))
-        print("Lebensraum:", characteristics.get("habitat", "Unbekannt"))
-        print("Nahrung:", characteristics.get("diet", "Unbekannt"))
-        print("Fundorte:", ", ".join(locations) if locations else "Unbekannt")
-        print()
-
-    output = ""
-    for animal_obj in animals_data:
-        output += serialize_animal(animal_obj)
+        output = ""
+        for animal_obj in animals_data:
+            output += serialize_animal(animal_obj)
 
     with open("animals_template.html", "r", encoding="utf-8") as handle:
         template = handle.read()
